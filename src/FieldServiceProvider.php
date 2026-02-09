@@ -16,13 +16,13 @@ class FieldServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        $this->app->booted(function () {
-            $this->routes();
-        });
-
         $this->loadJsonTranslationsFrom(__DIR__.'/../resources/lang');
 
         Nova::serving(function (ServingNova $event) {
+            // Register routes inside Nova::serving to ensure Nova's middleware
+            // aliases are registered before we reference them
+            $this->routes();
+
             Nova::provideToScript([
                 'tiptapTranslations' => $this->translations(),
             ]);
